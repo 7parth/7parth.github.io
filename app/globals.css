@@ -111,10 +111,9 @@ body {
    ============================================ */
 :root {
   --codex-inset-top: 55px;
-  --codex-inset-bottom: 25px;
-  --codex-inset-left: 25px;
-  --codex-inset-right: 25px;
-  --codex-inset-x: 50px;
+  --codex-inset-bottom: 36px;
+  --codex-inset-left: 40px;
+  --codex-inset-right: 40px;
   --codex-half-w: 47.5vw;
 
   /* Mobile Frame Dimensions (approx 55% scale) */
@@ -134,7 +133,6 @@ body {
     --codex-inset-bottom: 45px;
     --codex-inset-left: 75px;
     --codex-inset-right: 65px;
-    --codex-inset-x: 140px;
     --codex-half-w: min(500px, 42.5vw);
 
     /* Desktop Frame Dimensions */
@@ -147,6 +145,37 @@ body {
     --fb-v-shift: -59px;
     --fc-out-x: -9px;
     --fc-out-y: -7px;
+  }
+}
+
+.codex-dialog :focus-visible {
+  outline: 2px solid var(--color-icy-cyan);
+  outline-offset: -2px;
+}
+
+.codex-content-area {
+  inset: var(--codex-inset-top) var(--codex-inset-right)
+    var(--codex-inset-bottom) var(--codex-inset-left);
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-muted-gold) transparent;
+}
+
+/* Let the heading scroll away when it would crowd out the entries. */
+@media (max-height: 36rem), (max-width: 30rem) {
+  .codex-content-area {
+    display: block;
+    overflow-y: auto;
+  }
+  .codex-content-area > main {
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-dialog *, .codex-dialog *::before, .codex-dialog *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

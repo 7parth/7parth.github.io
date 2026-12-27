@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
 import {
   animate,
   motion,
   useMotionValue,
   useMotionValueEvent,
   useMotionTemplate,
+  useReducedMotion,
   useTransform,
 } from "framer-motion";
 import CodexArtifact from "./CodexArtifact";
@@ -47,6 +48,9 @@ export default function CodexCinematic({
   onClosed,
   children,
 }: CodexCinematicProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const reduceMotion = useReducedMotion();
   const progress = useMotionValue(0);
   const directionRef = useRef<"open" | "close">("open");
   const committedRef = useRef(false);
@@ -97,7 +101,7 @@ export default function CodexCinematic({
       if (openStartedRef.current) return;
       openStartedRef.current = true;
       const controls = animate(progress, 1, {
-        duration: CODEX_DURATION / 1000,
+        duration: reduceMotion ? 0 : CODEX_DURATION / 1000,
         ease: EASE_SUMMON,
         onComplete: () => {
           lastPhaseRef.current = "READY";
@@ -115,7 +119,7 @@ export default function CodexCinematic({
       activeAnimationRef.current?.stop();
       activeAnimationRef.current = null;
     };
-  }, [onPhaseChange, progress]);
+  }, [onPhaseChange, progress, reduceMotion]);
 
   useEffect(() => {
     if (phase !== "ERASE" || closeStartedRef.current) return;
@@ -124,31 +128,40 @@ export default function CodexCinematic({
     directionRef.current = "close";
 
     const controls = animate(progress, 0, {
-      duration: CODEX_CLOSE_DURATION / 1000,
+      duration: reduceMotion ? 0 : CODEX_CLOSE_DURATION / 1000,
       ease: EASE_RETURN,
       onComplete: onClosed,
     });
     activeAnimationRef.current = controls;
-  }, [onClosed, phase, progress]);
+  }, [onClosed, phase, progress, reduceMotion]);
 
-  useEffect(() => {
-    const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && interactionEnabled) onCloseRequest();
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [interactionEnabled, onCloseRequest]);
-
-  useEffect(() => {
+  // Let the browser isolate focus and return it to the opening relic after erase.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current!;
+    const opener = document.activeElement;
+    openerRef.current = opener instanceof HTMLElement ? opener : null;
     const previous = document.body.style.overflow;
+    dialog.showModal();
     document.body.style.overflow = "hidden";
     return () => {
+      dialog.close();
       document.body.style.overflow = previous;
+      if (openerRef.current?.isConnected) {
+        openerRef.current.focus({ preventScroll: true });
+      }
     };
   }, []);
 
   return (
-    <>
+    <dialog
+      ref={dialogRef}
+      aria-label={codexTitle}
+      className="codex-dialog fixed inset-0 m-0 h-full w-full max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 text-inherit backdrop:bg-transparent"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (interactionEnabled) onCloseRequest();
+      }}
+    >
       <motion.div
         className="fixed inset-0"
         style={{
@@ -221,7 +234,6 @@ export default function CodexCinematic({
       </motion.div>
 
       <CodexArtifact
-        progress={progress}
         revealProgress={artifactReveal}
         interactionEnabled={interactionEnabled}
         onClose={onCloseRequest}
@@ -235,6 +247,6 @@ export default function CodexCinematic({
       >
         {children}
       </CodexArtifact>
-    </>
+    </dialog>
   );
 }

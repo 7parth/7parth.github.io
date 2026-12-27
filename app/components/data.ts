@@ -64,7 +64,7 @@ export const relics: Relic[] = [
     codexTitle: "Projects",
     codexLabel: "LEGENDARY QUESTS",
     runeSymbol: "hardware",
-    loreSummary: "Examine the artifacts forged in the fires of creation. Each project stands as a monolithic achievement in software craftsmanship.",
+    loreSummary: "Six projects from my forge, from policy search to live workout coaching.",
   },
   {
     id: "experience",
